@@ -139,6 +139,7 @@ nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.16);outline:none}
 .d.off{background:none;color:var(--mute);border:1px dashed var(--line)}
 .d.off small{color:var(--cr)}
 .d.sun{color:var(--cr)}
+.d.om{font-size:13px;letter-spacing:-.02em}
 .d.ok small{color:var(--ink);opacity:.75}
 .leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:14px}
 .leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
@@ -425,7 +426,7 @@ footer img{height:22px;width:auto;display:block}
   const off=new Set(),notes={};
   const ymd=(y,m,d)=>`${y}-${m}-${d}`;
   const range=(y,m,a,b)=>{for(let d=a;d<=b;d++)off.add(ymd(y,m,d))};
-  off.add(ymd(2026,8,17));range(2026,9,22,26);off.add(ymd(2026,12,25));range(2026,12,29,31);range(2027,1,1,2);
+  off.add(ymd(2026,8,17));range(2026,9,22,26);off.add(ymd(2026,12,25));range(2026,12,29,31);range(2027,1,1,3);
   range(2027,2,7,9);off.add(ymd(2027,3,3));range(2027,4,29,30);range(2027,5,1,5);range(2027,7,29,31);
   const okDays=new Set([ymd(2026,8,15),ymd(2026,10,3),ymd(2026,10,5),ymd(2026,10,9),ymd(2027,2,6),ymd(2027,3,1),ymd(2027,5,13),ymd(2027,7,17),ymd(2027,7,19)]);
   const N=(k,o,t)=>({k,o,t});
@@ -433,42 +434,58 @@ footer img{height:22px;width:auto;display:block}
     "2026-8":[N("8/15(토)",1,"광복절 정상 수업"),N("8/17(월)",0,"광복절 대체휴일 휴원")],
     "2026-9":[N("9/22(화)~9/26(토)",0,"추석 연휴 휴원")],
     "2026-10":[N("10/3(토)",1,"개천절 정상 수업"),N("10/5(월)",1,"개천절 대체휴일 정상 수업"),N("10/9(금)",1,"한글날 정상 수업")],
-    "2026-12":[N("12/25(금)",0,"크리스마스 휴원"),N("12/29(화)~1/2(토)",0,"연말연시 휴원")],
-    "2027-1":[N("12/29(화)~1/2(토)",0,"연말연시 휴원")],
+    "2026-12":[N("12/25(금)",0,"크리스마스 휴원"),N("12/29(화)~1/3(일)",0,"연말연시 휴원")],
+    "2027-1":[N("12/29(화)~1/3(일)",0,"연말연시 휴원")],
     "2027-2":[N("2/6(토)",1,"설날 연휴 정상 수업"),N("2/7(일)~2/9(화)",0,"설날 연휴 휴원")],
     "2027-3":[N("3/1(월)",1,"삼일절 정상 수업"),N("3/3(수)",0,"휴원")],
     "2027-4":[N("4/29(목)~4/30(금)",0,"휴원")],
     "2027-5":[N("5/1(토)~5/5(수)",0,"휴원"),N("5/13(목)",1,"부처님오신날 정상 수업")],
     "2027-7":[N("7/17(토)·7/19(월)",1,"제헌절 및 대체공휴일 정상 수업"),N("7/29(목)~7/31(토)",0,"휴원")]
   });
-  const S=new Date(2026,7,3),E=new Date(2027,6,31),first=[2026,8],last=[2027,7];
+  // 학사력 월 구간 (학원 달력 기준: 월의 경계가 양력과 다름)
+  const D=(y,m,d)=>new Date(y,m-1,d);
+  const AM=[
+    {y:2026,m:8,s:D(2026,8,2),e:D(2026,8,31)},
+    {y:2026,m:9,s:D(2026,9,1),e:D(2026,10,3)},
+    {y:2026,m:10,s:D(2026,10,4),e:D(2026,10,31)},
+    {y:2026,m:11,s:D(2026,11,1),e:D(2026,11,28)},
+    {y:2026,m:12,s:D(2026,11,29),e:D(2027,1,2)},
+    {y:2027,m:1,s:D(2027,1,3),e:D(2027,1,31)},
+    {y:2027,m:2,s:D(2027,2,1),e:D(2027,3,2)},
+    {y:2027,m:3,s:D(2027,3,3),e:D(2027,3,31)},
+    {y:2027,m:4,s:D(2027,4,1),e:D(2027,4,30)},
+    {y:2027,m:5,s:D(2027,5,1),e:D(2027,6,2)},
+    {y:2027,m:6,s:D(2027,6,3),e:D(2027,6,30)},
+    {y:2027,m:7,s:D(2027,7,1),e:D(2027,7,31)}
+  ];
   const kind=w=>w===1||w===5?'k1':w===2||w===4?'k2':w===3||w===6?'k3':'';
   const grid=document.getElementById('grid'),mt=document.getElementById('mt'),nl=document.getElementById('notes'),pv=document.getElementById('prev'),nx=document.getElementById('next');
-  const now=new Date();let y=now.getFullYear(),m=now.getMonth()+1;
-  if(y*12+m<first[0]*12+first[1]){y=first[0];m=first[1]}
-  if(y*12+m>last[0]*12+last[1]){y=last[0];m=last[1]}
+  const today=new Date();today.setHours(0,0,0,0);
+  let idx=AM.findIndex(a=>today>=a.s&&today<=a.e);
+  if(idx<0)idx=today<AM[0].s?0:AM.length-1;
   const draw=()=>{
-    mt.textContent=`${y}년 ${m}월`;
+    const am=AM[idx];
+    mt.textContent=`${am.y}년 ${am.m}월`;
     let h=['일','월','화','수','목','금','토'].map(w=>`<div class="wd">${w}</div>`).join('');
-    const fd=new Date(y,m-1,1).getDay(),nd=new Date(y,m,0).getDate();
-    for(let i=0;i<fd;i++)h+='<div></div>';
-    for(let d=1;d<=nd;d++){
-      const dt=new Date(y,m-1,d),w=dt.getDay(),key=ymd(y,m,d);
+    for(let i=0;i<am.s.getDay();i++)h+='<div></div>';
+    for(let dt=new Date(am.s);dt<=am.e;dt.setDate(dt.getDate()+1)){
+      const y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate(),w=dt.getDay(),key=ymd(y,m,d);
+      const num=m===am.m?d:`${m}/${d}`;
       let c='d',lab='';
-      if(dt<S||dt>E){c+=w===0?' sun':''}
-      else if(off.has(key)){c+=' off';lab='휴원'}
+      if(off.has(key)){c+=' off';lab='휴원'}
       else if(w===0){c+=' sun'}
       else{c+=' '+kind(w);if(okDays.has(key)){c+=' ok';lab='정상'}}
-      h+=`<div class="${c}">${d}${lab?`<small>${lab}</small>`:''}</div>`;
+      if(m!==am.m)c+=' om';
+      h+=`<div class="${c}">${num}${lab?`<small>${lab}</small>`:''}</div>`;
     }
     grid.innerHTML=h;
-    const ns=notes[`${y}-${m}`]||[];
+    const ns=notes[`${am.y}-${am.m}`]||[];
     nl.innerHTML=ns.length?ns.map(n=>`<li><span class="b${n.o?' g':''}">${n.o?'정상':'휴원'}</span><span class="t">${n.k}</span><span>${n.t}</span></li>`).join(''):'<li>이 달은 휴원일 없이 정상 수업합니다.</li>';
-    pv.disabled=y===first[0]&&m===first[1];nx.disabled=y===last[0]&&m===last[1];
+    pv.disabled=idx===0;nx.disabled=idx===AM.length-1;
   };
-  pv.addEventListener('click',()=>{m--;if(m<1){m=12;y--}draw()});
-  nx.addEventListener('click',()=>{m++;if(m>12){m=1;y++}draw()});
-  document.addEventListener('keydown',e=>{if(!e.target.closest||!e.target.closest('.cal'))return;if(e.key==='ArrowLeft'&&!pv.disabled)pv.click();if(e.key==='ArrowRight'&&!nx.disabled)nx.click()});
+  pv.addEventListener('click',()=>{if(idx>0){idx--;draw()}});
+  nx.addEventListener('click',()=>{if(idx<AM.length-1){idx++;draw()}});
+  document.addEventListener('keydown',e=>{if(!e.target.closest||!e.target.closest('.cal'))return;if(e.key==='ArrowLeft')pv.click();if(e.key==='ArrowRight')nx.click()});
   draw();
 }
 </script>
